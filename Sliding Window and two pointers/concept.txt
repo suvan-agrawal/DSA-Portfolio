@@ -1,0 +1,145 @@
+===============================
+SLIDING WINDOW + TWO POINTERS
+===============================
+
+1. INTRODUCTION
+---------------
+- Sliding Window is a technique used to reduce the complexity of problems 
+  involving subarrays or substrings.
+- Instead of recalculating results for every possible subarray, 
+  we "slide" a window across the data and update the result efficiently.
+- Often combined with the **Two Pointers** approach:
+  - One pointer marks the start (left) of the window.
+  - The other pointer marks the end (right) of the window.
+
+Common Use Cases:
+- Maximum/Minimum sum subarray of size k.
+- Longest substring without repeating characters.
+- Count of subarrays/substrings with some property.
+- Problems involving continuous ranges.
+
+---------------------------------------------------
+2. TYPES OF SLIDING WINDOW
+---------------------------------------------------
+A) Fixed-size window:
+   - The window size is constant (k).
+   - Example: Find the maximum sum of any subarray of size k.
+
+B) Variable-size window:
+   - The window expands/shrinks depending on conditions.
+   - Example: Find the length of the smallest subarray with sum >= target.
+
+---------------------------------------------------
+3. BRUTE FORCE APPROACH
+---------------------------------------------------
+- Generate all possible subarrays/substrings.
+- For each subarray, check the condition (sum, distinct chars, etc).
+- Complexity: O(n^2) or worse.
+- This works but is not efficient for large inputs.
+
+Example (Max sum of subarray of size k):
+----------------------------------------
+for i = 0 to n-k:
+   sum = 0
+   for j = i to i+k-1:
+      sum += arr[j]
+   ans = max(ans, sum)
+
+Time Complexity: O(n*k)
+
+---------------------------------------------------
+4. OPTIMAL APPROACH (SLIDING WINDOW + TWO POINTERS)
+---------------------------------------------------
+- Maintain a running "window" sum or state.
+- Move the right pointer to expand the window.
+- Move the left pointer to shrink the window when needed.
+- Update the answer while sliding.
+
+Example (Max sum of subarray of size k):
+----------------------------------------
+Step 1: Compute sum of first k elements.
+Step 2: For i = k to n-1:
+          - Subtract arr[i-k] (element leaving the window).
+          - Add arr[i] (new element entering).
+          - Update max.
+
+Time Complexity: O(n)
+
+---------------------------------------------------
+5. GENERIC PSEUDOCODE (VARIABLE WINDOW)
+---------------------------------------------------
+left = 0
+for right in [0..n-1]:
+    add arr[right] to current window state
+    
+    while (condition not satisfied):
+        remove arr[left] from window state
+        left++
+
+    update answer if needed
+
+---------------------------------------------------
+6. EXAMPLES IN C++ (PSEUDOCODE STYLE)
+---------------------------------------------------
+
+(1) BRUTE FORCE: Maximum Sum Subarray of Size k
+------------------------------------------------
+int maxSumBrute(vector<int>& arr, int k) {
+    int n = arr.size();
+    int ans = INT_MIN;
+    for (int i = 0; i <= n-k; i++) {
+        int sum = 0;
+        for (int j = i; j < i+k; j++) {
+            sum += arr[j];
+        }
+        ans = max(ans, sum);
+    }
+    return ans;
+}
+
+Time: O(n*k), Space: O(1)
+
+(2) OPTIMAL: Maximum Sum Subarray of Size k
+--------------------------------------------
+int maxSumOptimal(vector<int>& arr, int k) {
+    int n = arr.size();
+    int sum = 0;
+    for (int i = 0; i < k; i++) sum += arr[i];
+    
+    int ans = sum;
+    for (int i = k; i < n; i++) {
+        sum += arr[i] - arr[i-k]; // Slide window
+        ans = max(ans, sum);
+    }
+    return ans;
+}
+
+Time: O(n), Space: O(1)
+
+(3) VARIABLE WINDOW Example: Longest Substring Without Repeating Characters
+---------------------------------------------------------------------------
+int lengthOfLongestSubstring(string s) {
+    vector<int> freq(256, -1);
+    int left = 0, ans = 0;
+    
+    for (int right = 0; right < s.size(); right++) {
+        if (freq[s[right]] >= left) {
+            left = freq[s[right]] + 1;  // shrink window
+        }
+        freq[s[right]] = right;
+        ans = max(ans, right - left + 1);
+    }
+    return ans;
+}
+
+Time: O(n), Space: O(1)
+
+---------------------------------------------------
+7. KEY TAKEAWAYS
+---------------------------------------------------
+- Brute force → Try all subarrays (slow).
+- Sliding Window → Avoid recomputation (fast).
+- Two Pointers → Manage window boundaries dynamically.
+- Always ask: 
+   * Fixed window size? → Simple sliding window.
+   * Variable window size? → Two pointers with condition checks.
